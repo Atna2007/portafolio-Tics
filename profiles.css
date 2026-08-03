@@ -1,0 +1,576 @@
+/* ========================================================================
+   NETFLIX-STYLE PROFILE GATE  — TIC Portfolio 2026
+   Inspired by: Netflix "Who's watching?" profile selector
+   ======================================================================== */
+
+/* ── Import premium fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+/* ── CSS Custom Properties ── */
+:root {
+  --netflix-bg:       #0a0a0f;
+  --netflix-card-bg:  #141418;
+  --netflix-border:   rgba(255,255,255,0.08);
+  --netflix-hover-border: rgba(255,255,255,0.25);
+  --netflix-red:      #e50914;
+  --glow-ariel:       #55d6ef;   /* cyan   — Snoopy */
+  --glow-angel:       #4a90ff;   /* blue   — Bugs   */
+  --glow-alan:        #ff3b30;   /* red    — Spider */
+  --font-display:     'Archivo', sans-serif;
+  --font-body:        'Space Grotesk', sans-serif;
+  --ease-spring:      cubic-bezier(.34,1.56,.64,1);
+  --ease-smooth:      cubic-bezier(.4,0,.2,1);
+}
+
+/* ════════════════════════════════════════════════════════════
+   GATE OVERLAY — full viewport lock
+   ════════════════════════════════════════════════════════════ */
+.profile-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--netflix-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 5vw, 60px) clamp(16px, 4vw, 48px);
+  transition: opacity 0.6s var(--ease-smooth), visibility 0.6s, transform 0.6s var(--ease-smooth);
+  font-family: var(--font-body);
+}
+
+/* ── Cinematic ambient background ── */
+.profile-gate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 80%, rgba(85,214,239,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 85% 20%, rgba(74,144,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(229,9,20,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Film grain texture overlay ── */
+.profile-gate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ── Exit animation ── */
+.profile-gate.is-exiting {
+  opacity: 0;
+  transform: scale(1.06);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LOGO / BRAND TOP-LEFT
+   ════════════════════════════════════════════════════════════ */
+.gate-logo {
+  position: absolute;
+  top: clamp(16px, 3vw, 32px);
+  left: clamp(20px, 4vw, 48px);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.5vw, 28px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--netflix-red);
+  text-shadow: 0 0 30px rgba(229,9,20,0.5);
+  z-index: 10;
+  text-decoration: none;
+}
+
+.gate-logo span {
+  color: rgba(255,255,255,0.4);
+  margin: 0 2px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   HEADER TEXT
+   ════════════════════════════════════════════════════════════ */
+.gate-kicker {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--glow-ariel);
+  text-transform: uppercase;
+  margin: 0 0 20px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gate-kicker::before,
+.gate-kicker::after {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: var(--glow-ariel);
+  opacity: 0.5;
+}
+
+.profile-gate h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5.5vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin: 0 0 14px;
+  line-height: 0.92;
+  text-align: center;
+}
+
+.profile-gate h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gate-lede {
+  font-family: var(--font-body);
+  font-size: clamp(13px, 1.4vw, 16px);
+  color: rgba(255,255,255,0.45);
+  margin: 0 auto 52px;
+  max-width: 420px;
+  text-align: center;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PROFILE GRID — Netflix 3-column card layout
+   ════════════════════════════════════════════════════════════ */
+.profile-grid {
+  position: relative;
+  display: flex;
+  gap: clamp(20px, 3vw, 36px);
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  perspective: 1200px;
+  z-index: 10;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PROFILE CARD — base styles
+   ════════════════════════════════════════════════════════════ */
+.profile-card {
+  position: relative;
+  width: clamp(160px, 18vw, 220px);
+  height: clamp(220px, 30vw, 310px);
+  background: var(--netflix-card-bg);
+  border: 1px solid var(--netflix-border);
+  border-radius: 16px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.35s var(--ease-smooth),
+    border-color 0.3s;
+  transform-style: preserve-3d;
+  color: #fff;
+  outline: none;
+  flex-shrink: 0;
+}
+
+/* ── Character image fills the card ── */
+.profile-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.5s var(--ease-spring), filter 0.35s;
+  filter: drop-shadow(0 20px 25px rgba(0,0,0,0.5));
+}
+
+/* ── Text overlay at bottom ── */
+.profile-card-info {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 12px 16px 14px;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 60%, transparent 100%);
+  text-align: left;
+  transform: translateY(4px);
+  transition: transform 0.35s var(--ease-smooth);
+}
+
+.profile-role {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  opacity: 0.7;
+}
+
+.profile-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 1.8vw, 20px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.profile-card small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.02em;
+}
+
+/* ── Shine sweep effect ── */
+.profile-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    transparent 30%,
+    rgba(255,255,255,0.08) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%) skewX(-15deg);
+  transition: transform 0.7s var(--ease-smooth);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── Glow ring ── */
+.profile-card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  background: linear-gradient(var(--netflix-card-bg), var(--netflix-card-bg)) padding-box,
+              var(--card-glow-color, transparent) border-box;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PER-CARD GLOW COLORS
+   ════════════════════════════════════════════════════════════ */
+.profile-ariel { --card-glow-color: linear-gradient(135deg, var(--glow-ariel), rgba(85,214,239,0.3)); }
+.profile-angel { --card-glow-color: linear-gradient(135deg, var(--glow-angel), rgba(74,144,255,0.3)); }
+.profile-alan  { --card-glow-color: linear-gradient(135deg, var(--glow-alan),  rgba(255,59,48,0.3));  }
+
+/* ── Role color per card ── */
+.profile-ariel .profile-role { color: var(--glow-ariel); opacity: 1; }
+.profile-angel .profile-role { color: var(--glow-angel); opacity: 1; }
+.profile-alan  .profile-role { color: var(--glow-alan);  opacity: 1; }
+
+/* ════════════════════════════════════════════════════════════
+   CARD HOVER / FOCUS STATES
+   ════════════════════════════════════════════════════════════ */
+.profile-card:hover,
+.profile-card:focus-visible {
+  transform: translateY(-16px) scale(1.04);
+  border-color: var(--netflix-hover-border);
+}
+
+.profile-card:hover::before,
+.profile-card:focus-visible::before {
+  transform: translateX(120%) skewX(-15deg);
+}
+
+.profile-card:hover::after,
+.profile-card:focus-visible::after {
+  opacity: 1;
+}
+
+.profile-card:hover img,
+.profile-card:focus-visible img {
+  transform: scale(1.06) translateY(-3%);
+}
+
+.profile-card:hover .profile-card-info,
+.profile-card:focus-visible .profile-card-info {
+  transform: translateY(0);
+}
+
+/* ── Per-card hover glow shadows ── */
+.profile-ariel:hover, .profile-ariel:focus-visible {
+  box-shadow:
+    0 32px 64px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(85,214,239,0.3),
+    0 0 60px rgba(85,214,239,0.2),
+    inset 0 0 40px rgba(85,214,239,0.04);
+}
+.profile-angel:hover, .profile-angel:focus-visible {
+  box-shadow:
+    0 32px 64px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(74,144,255,0.3),
+    0 0 60px rgba(74,144,255,0.2),
+    inset 0 0 40px rgba(74,144,255,0.04);
+}
+.profile-alan:hover, .profile-alan:focus-visible {
+  box-shadow:
+    0 32px 64px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,59,48,0.3),
+    0 0 60px rgba(255,59,48,0.2),
+    inset 0 0 40px rgba(255,59,48,0.04);
+}
+
+/* ════════════════════════════════════════════════════════════
+   CARD SIZES — center card larger (Netflix feature)
+   ════════════════════════════════════════════════════════════ */
+.profile-angel {
+  width: clamp(180px, 21vw, 255px);
+  height: clamp(250px, 33vw, 360px);
+  z-index: 5;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ENTER CTA at bottom
+   ════════════════════════════════════════════════════════════ */
+.gate-footer {
+  position: relative;
+  z-index: 10;
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.gate-footer p {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+/* ── Scroll indicator ── */
+.gate-scroll-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+  animation: gateScrollPulse 2.4s ease-in-out infinite;
+}
+
+.gate-scroll-hint svg {
+  width: 18px;
+  height: 18px;
+  animation: gateScrollBounce 2.4s ease-in-out infinite;
+}
+
+/* ════════════════════════════════════════════════════════════
+   AMBIENT FLOATING PARTICLES
+   ════════════════════════════════════════════════════════════ */
+.gate-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.gate-particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: gateParticleFloat linear infinite;
+  opacity: 0;
+}
+
+.gate-particle:nth-child(1)  { width:3px;height:3px;background:var(--glow-ariel);left:12%;animation-duration:14s;animation-delay:0s; }
+.gate-particle:nth-child(2)  { width:2px;height:2px;background:var(--glow-angel);left:28%;animation-duration:18s;animation-delay:2s; }
+.gate-particle:nth-child(3)  { width:4px;height:4px;background:var(--glow-alan);left:45%;animation-duration:12s;animation-delay:4s; }
+.gate-particle:nth-child(4)  { width:2px;height:2px;background:var(--glow-ariel);left:68%;animation-duration:16s;animation-delay:1s; }
+.gate-particle:nth-child(5)  { width:3px;height:3px;background:var(--glow-angel);left:82%;animation-duration:20s;animation-delay:3s; }
+.gate-particle:nth-child(6)  { width:2px;height:2px;background:#fff;left:55%;animation-duration:15s;animation-delay:6s; }
+.gate-particle:nth-child(7)  { width:3px;height:3px;background:var(--glow-ariel);left:35%;animation-duration:11s;animation-delay:8s; }
+.gate-particle:nth-child(8)  { width:2px;height:2px;background:var(--glow-alan);left:72%;animation-duration:17s;animation-delay:5s; }
+.gate-particle:nth-child(9)  { width:4px;height:4px;background:var(--glow-angel);left:20%;animation-duration:22s;animation-delay:7s; }
+.gate-particle:nth-child(10) { width:2px;height:2px;background:#fff;left:90%;animation-duration:13s;animation-delay:9s; }
+
+/* ════════════════════════════════════════════════════════════
+   HOVER NAME TOOLTIP
+   ════════════════════════════════════════════════════════════ */
+.profile-name-tag {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.9);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s, bottom 0.3s var(--ease-spring);
+  pointer-events: none;
+}
+
+.profile-card:hover .profile-name-tag,
+.profile-card:focus-visible .profile-name-tag {
+  opacity: 1;
+  bottom: -36px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   BODY GATED STATE
+   ════════════════════════════════════════════════════════════ */
+.profile-gated > :not(.profile-gate) {
+  filter: blur(6px) brightness(0.3);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ════════════════════════════════════════════════════════════
+   CHANGE PROFILE BUTTON (in main topbar)
+   ════════════════════════════════════════════════════════════ */
+.change-profile {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 6px;
+  color: rgba(255,255,255,0.8);
+  font: 600 12px var(--font-body, sans-serif);
+  padding: 6px 14px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.change-profile:hover {
+  border-color: rgba(255,255,255,0.6);
+  color: #fff;
+  background: rgba(255,255,255,0.06);
+}
+
+/* ════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+   ════════════════════════════════════════════════════════════ */
+@keyframes gateParticleFloat {
+  0%   { bottom: -10px; opacity: 0; transform: translateX(0)   scale(1); }
+  10%  { opacity: 0.6; }
+  80%  { opacity: 0.4; }
+  90%  { opacity: 0; }
+  100% { bottom: 105%; transform: translateX(40px) scale(0.5); opacity: 0; }
+}
+
+@keyframes gateScrollPulse {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes gateScrollBounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(4px); }
+}
+
+/* Card entrance animation on page load */
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(40px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.profile-card {
+  animation: cardEntrance 0.7s var(--ease-spring) both;
+}
+.profile-ariel { animation-delay: 0.1s; }
+.profile-angel { animation-delay: 0.22s; }
+.profile-alan  { animation-delay: 0.34s; }
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .profile-grid {
+    gap: 14px;
+  }
+  .profile-card {
+    width: clamp(130px, 26vw, 180px);
+    height: clamp(190px, 38vw, 260px);
+  }
+  .profile-angel {
+    width: clamp(150px, 30vw, 210px);
+    height: clamp(220px, 43vw, 290px);
+  }
+  .profile-gate h1 {
+    font-size: clamp(1.9rem, 7vw, 3rem);
+  }
+  .gate-lede {
+    margin-bottom: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-grid {
+    gap: 10px;
+    align-items: center;
+  }
+  .profile-card {
+    width: 120px;
+    height: 172px;
+    border-radius: 12px;
+  }
+  .profile-angel {
+    width: 140px;
+    height: 200px;
+  }
+  .profile-card-info {
+    padding: 8px 10px 10px;
+  }
+  .profile-card strong {
+    font-size: 13px;
+  }
+  .profile-card small {
+    display: none;
+  }
+  .gate-lede {
+    display: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .profile-gate,
+  .profile-card,
+  .profile-card::before,
+  .profile-card::after,
+  .profile-card img,
+  .profile-card-info,
+  .gate-particle {
+    transition: none !important;
+    animation: none !important;
+  }
+}

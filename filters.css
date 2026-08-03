@@ -1,0 +1,42 @@
+/* ══════════════════════════════════════════════════
+   PROFILE FILTER RULES — show / hide per-profile content
+   ══════════════════════════════════════════════════ */
+
+/* ── 1. Hide ALL profile evidence sections by default
+       (only shown when a profile is active and matched) ── */
+[data-profile-section] {
+  display: none;
+}
+
+/* ── 2. Show the matching evidence section per profile ── */
+body[data-profile="ariel"]  [data-profile-section="ariel"],
+body[data-profile="angel"]  [data-profile-section="angel"],
+body[data-profile="alan"]   [data-profile-section="alan"] {
+  display: block;
+}
+
+/* ── 3. Reflection cards: show only the active member's card ── */
+body[data-profile="ariel"] .reflection-card:not(.ariel),
+body[data-profile="angel"] .reflection-card:not(.angel),
+body[data-profile="alan"]  .reflection-card:not(.alan) {
+  display: none;
+}
+
+/* ── 4. Navigation label: highlight active profile's name ── */
+body[data-profile="ariel"] .showcase-head .section-number,
+body[data-profile="angel"] .showcase-head .section-number,
+body[data-profile="alan"]  .showcase-head .section-number {
+  letter-spacing: 0.12em;
+}
+
+/* ── 5. Reflection deck layout when only one card is shown ── */
+body[data-profile="ariel"] .reflection-deck,
+body[data-profile="angel"] .reflection-deck,
+body[data-profile="alan"]  .reflection-deck {
+  justify-content: center;
+}
+
+body[data-profile="angel"] .reflection-card,
+body[data-profile="alan"]  .reflection-card {
+  width: min(100%, 580px);
+}
